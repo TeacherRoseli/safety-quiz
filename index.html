@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pedestrian Safety Quiz - Teacher Roseli</title>
+    <style>
+        :root {
+            --primary: #1565c0;
+            --secondary: #e3f2fd;
+            --success: #2e7d32;
+            --error: #c62828;
+            --text: #333;
+        }
+
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background-color: #f0f4f8; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .quiz-container { 
+            max-width: 600px; 
+            width: 100%;
+            background: white; 
+            padding: 40px; 
+            border-radius: 20px; 
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1); 
+            text-align: center;
+        }
+
+        header h1 { color: var(--primary); margin-bottom: 5px; font-size: 24px; }
+        header p { color: #666; margin-bottom: 30px; font-style: italic; }
+
+        .question { font-size: 20px; margin-bottom: 25px; font-weight: 600; color: var(--text); line-height: 1.4; }
+
+        .options { display: grid; gap: 15px; }
+        
+        button { 
+            padding: 15px; 
+            font-size: 18px; 
+            border: 2px solid var(--primary); 
+            border-radius: 12px; 
+            cursor: pointer; 
+            background: white; 
+            color: var(--primary);
+            font-weight: bold;
+            transition: all 0.2s ease; 
+        }
+
+        button:hover { background: var(--secondary); transform: translateY(-2px); }
+        button:active { transform: translateY(0); }
+
+        .feedback { 
+            margin-top: 25px; 
+            padding: 20px; 
+            border-radius: 12px; 
+            display: none; 
+            font-size: 16px;
+            line-height: 1.5;
+            animation: fadeIn 0.5s;
+        }
+
+        .correct { background-color: #e8f5e9; color: var(--success); border: 1px solid #c8e6c9; }
+        .wrong { background-color: #ffebee; color: var(--error); border: 1px solid #ffcdd2; }
+
+        .progress-bar { margin-top: 30px; font-size: 14px; color: #888; border-top: 1px solid #eee; padding-top: 15px; }
+        
+        #next-btn { 
+            margin-top: 20px; 
+            background: var(--primary); 
+            color: white; 
+            width: 100%;
+            display: none;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .final-screen h2 { color: var(--success); font-size: 32px; }
+        .final-screen p { font-size: 18px; color: #555; margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+
+<div class="quiz-container">
+    <header id="quiz-header">
+        <h1>🚶 Pedestrian Safety Quiz</h1>
+        <p>By Teacher Roseli</p>
+    </header>
+
+    <div id="quiz-content">
+        <div id="q-text" class="question"></div>
+        
+        <div class="options">
+            <button onclick="check(true)">True (Verdadeiro)</button>
+            <button onclick="check(false)">False (Falso)</button>
+        </div>
+
+        <div id="feedback" class="feedback"></div>
+        
+        <button id="next-btn" onclick="nextQuestion()">Next Question ➡️</button>
+
+        <div class="progress-bar" id="progress">Questão 1 de 10</div>
+    </div>
+
+    <div id="result-screen" class="final-screen" style="display:none;">
+        <h2>Congratulations! 🎉</h2>
+        <p id="final-text"></p>
+        <p><em>"Keep studying and stay safe!"</em></p>
+        <button onclick="location.reload()">Try Again</button>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        {q: "1. De acordo com a regra 1, é seguro usar fones de ouvido enquanto atravessa a rua?", a: false, r: "Errado! A regra 1 diz para não se distrair com aparelhos que tirem seus olhos ou ouvidos da estrada."},
+        {q: "2. A regra 2 diz: nunca assuma que o motorista te viu?", a: true, r: "Correto! Você deve sempre tentar fazer contato visual."},
+        {q: "3. Ser 'previsível' significa atravessar a rua em qualquer lugar?", a: false, r: "Falso! Ser previsível é atravessar na faixa ou nos cruzamentos."},
+        {q: "4. A regra 4 ensina a olhar: Esquerda -> Direita -> Esquerda?", a: true, r: "Exatamente! Essa é a regra de ouro para cruzar com segurança."},
+        {q: "5. Se houver calçada disponível, você deve caminhar nela?", a: true, r: "Correto! Calçadas são o lugar mais seguro para pedestres."},
+        {q: "6. Para ser visível à noite, deve-se usar roupas pretas?", a: false, r: "Falso! O anúncio recomenda lanternas ou roupas claras/refletivas."},
+        {q: "7. Álcool e drogas prejudicam seu julgamento ao caminhar?", a: true, r: "Correto! Eles diminuem sua atenção e coordenação."},
+        {q: "8. O título do anúncio é 'Safety Tips for Drivers'?", a: false, r: "Falso! O título é 'Safety Tips for Pedestrians' (Dicas para Pedestres)."},
+        {q: "9. Devemos obedecer todos os sinais e marcas de trânsito?", a: true, r: "Correto! Isso faz parte de ser um pedestre previsível."},
+        {q: "10. O objetivo do anúncio é evitar mortes e ferimentos?", a: true, r: "Com certeza! É um guia para salvar vidas."}
+    ];
+
+    let current = 0;
+    let score = 0;
+
+    function loadQuestion() {
+        document.getElementById('q-text').innerText = questions[current].q;
+        document.getElementById('feedback').style.display = 'none';
+        document.getElementById('next-btn').style.display = 'none';
+        document.getElementById('progress').innerText = `Question ${current + 1} of ${questions.length}`;
+        
+        // Habilitar botões de opção
+        const btns = document.querySelectorAll('.options button');
+        btns.forEach(b => b.disabled = false);
+    }
+
+    function check(userAnswer) {
+        const feedbackDiv = document.getElementById('feedback');
+        const isCorrect = userAnswer === questions[current].a;
+        
+        // Desabilitar botões para não clicar duas vezes
+        const btns = document.querySelectorAll('.options button');
+        btns.forEach(b => b.disabled = true);
+
+        feedbackDiv.style.display = 'block';
+        if (isCorrect) {
+            feedbackDiv.className = 'feedback correct';
+            feedbackDiv.innerHTML = "<strong>Correct!</strong><br>" + questions[current].r;
+            score++;
+        } else {
+            feedbackDiv.className = 'feedback wrong';
+            feedbackDiv.innerHTML = "<strong>Oops!</strong><br>" + questions[current].r;
+        }
+        document.getElementById('next-btn').style.display = 'block';
+    }
+
+    function nextQuestion() {
+        current++;
+        if (current < questions.length) {
+            loadQuestion();
+        } else {
+            showResults();
+        }
+    }
+
+    function showResults() {
+        document.getElementById('quiz-content').style.display = 'none';
+        document.getElementById('quiz-header').style.display = 'none';
+        const resultScreen = document.getElementById('result-screen');
+        resultScreen.style.display = 'block';
+        
+        let message = "";
+        if(score >= 8) message = "You're a Road Safety Expert! 🌟";
+        else if(score >= 5) message = "Good job! Keep practicing. 👍";
+        else message = "Let's review the safety rules again. 📖";
+
+        document.getElementById('final-text').innerHTML = `You got <strong>${score}</strong> out of ${questions.length} questions correct.<br><br>${message}`;
+    }
+
+    loadQuestion();
+</script>
+</body>
+</html>
